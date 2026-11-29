@@ -157,6 +157,12 @@ details.lr{border-top:1px solid var(--ln);padding-top:8px;display:flex;flex-dire
 #dlg .out{background:#fff;color:#111;border:1.5px solid #111}.dmh{display:flex;justify-content:space-between;color:#666}.dm{display:flex;align-items:center;gap:12px;margin:10px 0;color:#111;font-size:17px}.dm>span:nth-child(2){flex:1}
 .rc{appearance:none;-webkit-appearance:none;width:30px!important;height:30px;border:2px solid #cfcfcf;border-radius:50%!important;background:#fff;flex:none;position:relative}.rc:checked{background:#25a244;border-color:#25a244}.rc:checked::after{content:'✓';color:#fff;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px}
 .cta{background:#25a244;color:#fff;border:0!important;font-weight:600;font-size:18px!important;padding:16px!important}.cta:disabled{background:#a9ddc3}
+#bkd{position:absolute;inset:12px;z-index:39;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);border-radius:44px;padding:16px}#bkd.on{display:flex}
+#bkd .card{background:#fff;color:#111;border-radius:26px;padding:20px;width:100%;max-height:92%;overflow:auto;display:flex;flex-direction:column;gap:12px;font-size:16px}
+#bkd .dh{display:flex;justify-content:space-between;align-items:center}#bkd .dh b{font-size:20px;font-weight:500}#bkd .lnk{background:none;border:0;color:#888;padding:4px;font-size:16px}
+#bkd button,#bkd .filebtn{border-radius:14px;padding:13px;font-size:15px;font-family:inherit;text-align:center}#bkd .cta{background:#22a861;color:#fff;border:0}#bkd .out{background:#fff;color:#111;border:1.5px solid #111;cursor:pointer}
+.row2{display:flex;gap:10px}.row2>*{flex:1}#bkd .bkn{font-size:13px;color:#666;line-height:1.45}#bkd .bkh{font-size:12px;letter-spacing:.08em;color:#888;margin-top:4px}#bkd .bkl{display:flex;gap:8px;align-items:center;font-size:15px;color:#111}
+#bkd .bki{border:1.5px solid #333;border-radius:14px;padding:12px;font-size:15px;width:100%;background:#fff;color:#111}
 label:has(#bkauto){display:none!important}
 </style></head><body>
 <div class="app"><div class="stage"><div id="fit"><div class="phone" id="ph"><div id="screen"></div>
@@ -171,13 +177,26 @@ label:has(#bkauto){display:none!important}
  <div><label id="dnl">Name</label><input id="dn" oninput="dChk()"></div>
  <div id="dmem"><div class="dmh"><span>Members</span><span id="dcnt">0 selected</span></div><div id="dml"></div></div>
  <button class="cta" id="dgo" onclick="dCreate()">Create chat</button></div></div>
+<div id="bkd" onclick="if(event.target===this)closeBk()"><div class="card">
+ <div class="dh"><b>Backup &amp; sync</b><button class="lnk" onclick="closeBk()">Close</button></div>
+ <div id="bkacc" class="bkn">Checking account…</div>
+ <div class="row2"><button class="cta" onclick="cloudSave()">Back up now</button><button class="out" onclick="cloudLoad()">Restore</button></div>
+ <label class="bkl"><input type="checkbox" id="bkauto"> Auto backup (every 30 s after changes)</label>
+ <div id="bkst" class="bkn"></div>
+ <div class="bkh">FILE BACKUP</div>
+ <div class="row2"><button class="out" onclick="fileSave()">Download backup file</button><label class="out filebtn">Restore from file<input type="file" id="bkf" accept=".json,application/json" hidden></label></div>
+ <div class="bkn" id="bkx">Your chats are saved automatically on this device. Connect your Google account to sync them to a private app folder in your Google Drive, so the latest history is restored every time you open the app. You can also download a backup file.</div>
+ <div class="bkh">GOOGLE ACCOUNT SYNC</div>
+ <input id="gcid" class="bki" placeholder="Google Client ID (…apps.googleusercontent.com)">
+ <div class="row2"><button class="cta" onclick="gConnect()">Connect Google</button><button class="out" onclick="gSync(true)">Sync now</button></div>
+ <button class="out" onclick="gOff()">Disconnect</button>
+ <div id="gst" class="bkn">Not connected.</div></div></div>
 <div id="sheet"><div class="tabs2"><button id="tbC" onclick="openSheet(openG)">Chat</button><button id="tbM" onclick="openSheet('msg')">Message</button><button class="pri" onclick="closeSheet()">Done</button></div>
 <div class="grp" data-g="set">
  <div class="row"><div><label>Theme</label><select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></div><div><label>Text size <b id="fsv">16</b></label><input type="range" id="fs" min="13" max="21" value="16"></div></div>
  <div class="row"><div><label>Font</label><select id="font"><option value="reg">SF Pro Text · Regular</option><option value="med">SF Pro Text · Medium</option><option value="semi">SF Pro Text · Semibold</option><option value="bold">SF Pro Text · Bold</option><option value="thin">SF Pro Text · Thin</option><option value="var">SF Pro (variable)</option><option value="sys">System font (Inter)</option></select></div><div><label>Or upload your own font</label><input type="file" id="fontf" accept=".otf,.ttf,.woff,.woff2"></div></div>
  
  <div class="row"><div><label>Home name size</label><input type="range" id="hns" min="12" max="26" value="17" style="padding:0"></div><div><label>Chat name size</label><input type="range" id="cns" min="12" max="26" value="17" style="padding:0"></div></div>
- <button onclick="openSheet('bk')">☁ Backup &amp; restore</button>
  <button class="pri" onclick="exportImg()">Save image (PNG, no watermark)</button></div>
 <div class="grp" data-g="status">
  <div class="row"><div><label>Carrier name</label><input id="sbc" placeholder="e.g. Telkomsel"></div><div><label>Signal bars</label><select id="sbs"><option>0</option><option>1</option><option>2</option><option>3</option><option selected>4</option></select></div></div>
@@ -195,14 +214,6 @@ label:has(#bkauto){display:none!important}
  <div id="ntSW"><label>Sender in group</label><select id="ntS"></select></div>
  <div><label>Message</label><input id="ntM" placeholder="Message"></div>
  <div class="row" style="align-items:end"><div><label>Profile photo (optional)</label><input type="file" id="ntP" accept="image/*"></div><button onclick="NT.av=null;draw()">Use contact photo</button></div></div>
-<div class="grp" data-g="bk">
- <div id="bkacc" style="font-size:14px">Checking account…</div>
- <div class="row"><button class="pri" onclick="cloudSave()">Back up now</button><button onclick="cloudLoad()">Restore from device</button></div>
- <label style="display:flex;gap:8px;align-items:center;margin:0;color:var(--tx)"><input type="checkbox" id="bkauto" style="width:auto"> Auto-save is always on</label>
- <div id="bkst" style="font-size:13px;color:var(--mut)"></div>
- <h2 style="margin:4px 0 0;font-size:12px;color:var(--mut)">FILE BACKUP</h2>
- <div class="row"><button onclick="fileSave()">Download backup file</button><div><input type="file" id="bkf" accept=".json,application/json"></div></div>
- <div style="font-size:12px;color:var(--mut)">Cloud backups are private to the account you are signed in with here (your Claude account; if it uses Gmail, that address is shown above). This page cannot sign in to Google directly, so to keep a copy in Gmail or Google Drive, download the backup file and save or email it yourself. Backups include chats, contacts, groups, lists, stickers, photos and appearance settings.</div></div>
 <div class="grp" data-g="new">
  <button onclick="addG()" style="display:flex;gap:14px;align-items:center;padding:10px 12px;font-size:17px;text-align:left"><span class="gcirc"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M19 8v6M16 11h6"/></svg></span>New group</button>
  <button onclick="openSheet('new')" style="display:flex;gap:14px;align-items:center;padding:10px 12px;font-size:17px;text-align:left"><span class="gcirc"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="8" r="3.5"/><path d="M3 20c0-3.5 3-6 7-6M18 12v6M15 15h6"/></svg></span>New contact</button></div>
@@ -362,7 +373,7 @@ function draw(){
  h=sbar(c,view==='chat'&&cl.mode==='min');if(NT.on)h+=ntfHtml();
  if(cl.mode==='in')h+=`<div class="cin" onclick="openSheet('call')"><div class="av" style="width:56px;height:56px;${c.av?`background-image:url(${c.av})`:''}">${c.av?'':esc((c.name||'?')[0])}</div><div class="t"><small>${cl.kind==='video'?'Video':'Audio'}</small><br><b style="font-size:19px">${esc(title(c))}</b></div><div class="cc rd">${ico('<path d="M6 6l12 12M18 6L6 18"/>',26)}</div><div class="cc bl">${ico('<path d="M5 12l5 5 9-10"/>',26)}</div></div>`;
  if(view==='home'){
-  h+=`<div class="tops"><div class="gl circ" style="width:40px;height:40px" onclick="openSheet('bk')">${ico('<circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/>',20)}</div><div style="flex:1"></div>
+  h+=`<div class="tops"><div class="gl circ" style="width:40px;height:40px" onclick="openBk()">${ico('<circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/>',20)}</div><div style="flex:1"></div>
   <div class="gl circ" style="width:40px;height:40px">${I.cam}</div><div class="gl gr circ" style="width:40px;height:40px" onclick="addC();openSheet('contact')">${I.plus}</div></div>
   <div class="ttl">Chats</div><div class="sch">${ico('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',20)}Ask Meta AI or Search</div>`;
   FLs=['All','Unread','Favorites','Groups',...LS.map(l=>l.name),...new Set(C.map(x=>x.tag).filter(Boolean))];
@@ -468,11 +479,11 @@ async function cloudSave(q){if(BUSY)return;BUSY=true;try{setSt('Saving…');cons
  for(let i=0;i<n;i++)await col.doc('bk_'+i).set({i,d:str.slice(i*N,(i+1)*N)});const on=old.exists?(old.data().n||0):0;for(let i=n;i<on;i++)await col.doc('bk_'+i).delete();
  await col.doc('bk_meta').set({n,t:Date.now(),b:str.length});LASTS=str;SYNC=true;setSt('Backed up at '+new Date().toLocaleTimeString()+' ('+Math.round(str.length/1024)+' KB)')}
  catch(e){const c=e&&e.code;setSt(c==='quota_exceeded'||c==='resource_exhausted'?'Backup is too large for cloud storage. Use the backup file instead.':'Cloud backup unavailable ('+(c||'error')+'). Use the backup file.')}BUSY=false}
-async function cloudLoad(){if(ARM!=='l'){ARM='l';setSt('Tap "Restore from device" again to replace everything here with your last cloud backup.');setTimeout(()=>{ARM=''},5000);return}ARM='';
+async function cloudLoad(){if(ARM!=='l'){ARM='l';setSt('Tap "Restore from cloud" again to replace everything here with your last cloud backup.');setTimeout(()=>{ARM=''},5000);return}ARM='';
  try{setSt('Loading…');const col=await bkCol(),m=await col.doc('bk_meta').get();if(!m.exists){setSt('No cloud backup found for this account.');return}let str='';for(let i=0;i<m.data().n;i++){const d=await col.doc('bk_'+i).get();str+=d.data().d}applySnap(JSON.parse(str));LASTS=str;SYNC=true;setSt('Restored the backup from '+new Date(m.data().t).toLocaleString())}catch(e){setSt('Restore failed ('+((e&&e.code)||'error')+').')}}
 async function fileSave(){try{const dl=window.claude&&await claude.use('downloads');if(!dl)throw 0;await dl.save({filename:'au-chat-backup-'+new Date().toISOString().slice(0,10)+'.json',data:new Blob([JSON.stringify(snap())],{type:'application/json'})});setSt('Backup file saved.')}catch(e){setSt(e&&e.code==='declined'?'Cancelled.':'Saving files is unavailable here.')}}
 $('bkf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{applySnap(JSON.parse(r.result));setSt('Restored from file.')}catch(_){setSt('That file is not a valid backup.')}};r.readAsText(f);e.target.value=''};
-$('bkauto').onchange=()=>{if($('bkauto').checked&&!SYNC){$('bkauto').checked=false;setSt('Press "Back up now" or "Restore from device" once first, then turn auto backup on.')}};
+$('bkauto').onchange=()=>{if($('bkauto').checked&&!SYNC){$('bkauto').checked=false;setSt('Press "Back up now" or "Restore from cloud" once first, then turn auto backup on.')}};
 setInterval(()=>{if(!$('bkauto').checked||BUSY)return;const s=JSON.stringify(snap());if(s!==LASTS)cloudSave(1)},30000);
 function ntfHtml(){const c0=C.find(x=>x.id===NT.from)||C.find(x=>!!x.grp===(NT.type==='group'));if(!c0)return '';const av=NT.av||c0.av,m=c0.grp?(c0.members[NT.sender]||{}):null,body=(m&&m.name?esc(m.name)+': ':'')+esc(NT.msg||'Message');return `<div class="ntf"><div class="av" style="width:54px;height:54px;${av?`background-image:url(${av})`:''}">${av?'':(c0.grp?GI:esc((c0.name||'?')[0]))}</div><div class="tx"><b>${esc(title(c0))}</b><div>${body}</div></div><i></i></div>`}
 function renderNt(){$('ntOn').checked=NT.on;[...$('ntT').children].forEach(b=>b.classList.toggle('on',b.dataset.v===NT.type));const g=NT.type==='group',L=C.filter(x=>!!x.grp===g);if(!L.some(x=>x.id===NT.from))NT.from=L[0]?L[0].id:null;$('ntF').innerHTML=L.map(x=>`<option value="${x.id}"${x.id===NT.from?' selected':''}>${esc(x.name||x.num)}</option>`).join('')||'<option value="">(none)</option>';$('ntSW').style.display=g?'':'none';const fc=C.find(x=>x.id===NT.from);$('ntS').innerHTML=((fc&&fc.members)||[]).map((m,j)=>`<option value="${j}"${j===NT.sender?' selected':''}>${esc(m.name)}</option>`).join('');$('ntM').value=NT.msg}
@@ -480,6 +491,8 @@ $('ntOn').onchange=()=>{NT.on=$('ntOn').checked;draw()};
 [...$('ntT').children].forEach(b=>b.onclick=()=>{NT.type=b.dataset.v;NT.from=null;NT.sender=0;renderNt();draw()});
 $('ntF').onchange=()=>{NT.from=+$('ntF').value;NT.sender=0;renderNt();draw()};$('ntS').onchange=()=>{NT.sender=+$('ntS').value;draw()};$('ntM').oninput=()=>{NT.msg=$('ntM').value;draw()};
 $('ntP').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>cropOpen(im,'nt');im.src=r.result};r.readAsDataURL(f);e.target.value=''};
+function openBk(){bkInit();closeSheet();closeDlg();$('bkd').classList.add('on')}
+function closeBk(){$('bkd').classList.remove('on')}
 function openDlg(t){DG={tab:t,av:null,sel:[]};$('dn').value='';dRender();$('dlg').classList.add('on');closeSheet()}
 function closeDlg(){$('dlg').classList.remove('on')}
 function dTab(t){DG.tab=t;dRender()}
@@ -501,11 +514,29 @@ window.claude=window.claude||{use:async n=>n==='downloads'?{save:async({filename
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('auchat',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function idbSet(k,v){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('k','readwrite');t.objectStore('k').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
 async function idbGet(k){const d=await idb();return new Promise((res,rej)=>{const q=d.transaction('k').objectStore('k').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
-async function bkInit(){$('bkacc').textContent='Your data is saved automatically on this device and stays after you close the app. Use the backup file to keep a copy elsewhere (for example Google Drive).'}
-async function cloudSave(){try{const s=JSON.stringify(snap());await idbSet('snap',s);LASTS=s;setSt('Saved on this device at '+new Date().toLocaleTimeString()+' ('+Math.round(s.length/1024)+' KB)')}catch(e){setSt('Could not save on this device.')}}
-async function cloudLoad(){if(ARM!=='l'){ARM='l';setSt('Tap "Restore from device" again to replace everything here with the last saved copy.');setTimeout(()=>{ARM=''},5000);return}ARM='';try{const s=await idbGet('snap');if(!s){setSt('No saved copy on this device yet.');return}applySnap(JSON.parse(s));LASTS=s;setSt('Restored the saved copy.')}catch(e){setSt('Restore failed.')}}
-setInterval(async()=>{try{const s=JSON.stringify(snap());if(s!==LASTS){LASTS=s;await idbSet('snap',s)}}catch(e){}},3000);
-idbGet('snap').then(s=>{if(s){applySnap(JSON.parse(s));LASTS=s}}).catch(()=>{});
+let READY=false,DIRTY=false,GTOK=null,GEXP=0,PTM=null;
+const GID=()=>localStorage.getItem('au_cid')||'',GN='au-chat-backup.json',gst=t=>{const e=$('gst');if(e)e.textContent=t};
+async function idbSetSnap(s){const o=await idbGet('snap').catch(()=>null);if(o&&o!==s)await idbSet('snap_prev',o);await idbSet('snap',s)}
+async function bkInit(){$('bkacc').textContent='Saved automatically on this device and kept after you close the app.';$('gcid').value=GID()}
+async function cloudSave(){try{const s=JSON.stringify(snap());await idbSetSnap(s);LASTS=s;setSt('Saved on this device at '+new Date().toLocaleTimeString()+' ('+Math.round(s.length/1024)+' KB)')}catch(e){setSt('Could not save on this device.')}}
+async function cloudLoad(){if(ARM!=='l'){ARM='l';setSt('Tap "Restore" again to replace everything here with the last saved copy on this device.');setTimeout(()=>{ARM=''},5000);return}ARM='';try{const s=await idbGet('snap');if(!s){setSt('No saved copy on this device yet.');return}applySnap(JSON.parse(s));LASTS=s;setSt('Restored the saved copy.')}catch(e){setSt('Restore failed.')}}
+setInterval(async()=>{if(!READY)return;try{const s=JSON.stringify(snap());if(s!==LASTS){LASTS=s;DIRTY=true;await idbSet('lt',Date.now());await idbSet('dirty',1);await idbSetSnap(s);clearTimeout(PTM);PTM=setTimeout(()=>{if(localStorage.getItem('au_gconn'))gSync(false)},20000)}}catch(e){}},3000);
+function gLoad(){return new Promise((res,rej)=>{if(window.google&&google.accounts)return res();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=res;s.onerror=()=>rej('Cannot reach Google. Check your connection.');document.head.appendChild(s)})}
+async function gTok(inter){if(GTOK&&Date.now()<GEXP)return GTOK;await gLoad();if(!GID())throw 'Enter your Google Client ID first.';return new Promise((res,rej)=>{const tc=google.accounts.oauth2.initTokenClient({client_id:GID(),scope:'https://www.googleapis.com/auth/drive.appdata',callback:r=>{if(r.error)return rej(r.error);GTOK=r.access_token;GEXP=Date.now()+(r.expires_in-90)*1000;localStorage.setItem('au_gconn','1');res(GTOK)},error_callback:e=>rej((e&&e.type)||'popup')});tc.requestAccessToken({prompt:inter?'':'none'})})}
+async function gApi(url,o,inter){const t=await gTok(inter),r=await fetch(url,{...(o||{}),headers:{...((o&&o.headers)||{}),Authorization:'Bearer '+t}});if(r.status===401){GTOK=null;throw 'expired'}if(!r.ok)throw 'Drive error '+r.status;return r}
+async function gFind(i){const r=await gApi('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q='+encodeURIComponent("name='"+GN+"'")+'&fields=files(id,modifiedTime)',null,i),j=await r.json();return (j.files&&j.files[0])||null}
+async function gPush(i){const s=JSON.stringify(snap()),f=await gFind(i);
+ if(f)await gApi('https://www.googleapis.com/upload/drive/v3/files/'+f.id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:s},i);
+ else{const bd='aub'+Date.now(),body='--'+bd+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify({name:GN,parents:['appDataFolder']})+'\r\n--'+bd+'\r\nContent-Type: application/json\r\n\r\n'+s+'\r\n--'+bd+'--';await gApi('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body},i)}
+ const f2=await gFind(i);await idbSet('rmt',f2&&f2.modifiedTime);DIRTY=false;await idbSet('dirty',0);gst('Synced to Google Drive at '+new Date().toLocaleTimeString())}
+async function gPull(f,i){const r=await gApi('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media',null,i),s=await r.text();applySnap(JSON.parse(s));LASTS=s;await idbSetSnap(s);await idbSet('rmt',f.modifiedTime);DIRTY=false;await idbSet('dirty',0);gst('Loaded the latest copy from Google Drive ('+new Date().toLocaleTimeString()+')')}
+async function gSync(i){if(!READY)return;try{gst('Syncing…');const f=await gFind(i),rm=await idbGet('rmt'),lt=+(await idbGet('lt'))||0;
+ if(!f)await gPush(i);else if(f.modifiedTime!==rm&&(!DIRTY||Date.parse(f.modifiedTime)>lt))await gPull(f,i);else if(DIRTY)await gPush(i);else gst('Up to date ('+new Date().toLocaleTimeString()+')')}
+ catch(e){gst(i?('Sync failed: '+(typeof e==='string'?e:'try again')+'. Check the Client ID and that your account is added as a test user.'):'Tap "Sync now" to reconnect to Google.')}}
+async function gConnect(){localStorage.setItem('au_cid',$('gcid').value.trim());await gSync(true)}
+function gOff(){try{if(GTOK&&window.google)google.accounts.oauth2.revoke(GTOK)}catch(e){}GTOK=null;localStorage.removeItem('au_gconn');gst('Disconnected. Your data stays on this device.')}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&localStorage.getItem('au_gconn'))gSync(false)});
+Promise.all([idbGet('snap'),idbGet('snap_prev'),idbGet('dirty')]).then(([a,b,d])=>{DIRTY=!!d;const s=a||b;if(s){applySnap(JSON.parse(s));LASTS=s}}).catch(e=>{try{setSt('Could not load the saved copy: '+e)}catch(_){}}).finally(()=>{READY=true;if(localStorage.getItem('au_gconn')&&GID())gSync(false)});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));
 </script></body></html>
